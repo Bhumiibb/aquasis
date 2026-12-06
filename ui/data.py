@@ -1,16 +1,21 @@
-"""Read-only loaders for the app: data/processed and outputs only, never Earth Engine."""
+"""Read-only loaders for the app: data/processed and outputs only, never Earth Engine.
+
+Paths come from config.py, so they follow the region picked by AQUASIS_REGION.
+"""
 
 import json
-import sys
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+import ui  # noqa: F401  (puts src/ on the import path)
 import config  # noqa: E402
+from aquasis.brief_rules import fmt_date  # noqa: E402,F401
+
+ROOT = config.ROOT
+region = config.REGION
 
 
 def _mtime(path):
@@ -75,8 +80,3 @@ def attribution():
 def briefs():
     p = config.BRIEFS_JSON
     return _read_json(str(p), _mtime(p)) if p.exists() else None
-
-
-def fmt_date(d):
-    d = pd.Timestamp(d)
-    return f"{d.day} {d:%b %Y}"

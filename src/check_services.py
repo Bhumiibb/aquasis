@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config  # noqa: E402
 
-PUNE_LAT, PUNE_LON = 18.52, 73.86
+REGION = config.REGION
+LAT, LON = REGION.weather_point
 
 
 def redact(text):
@@ -38,7 +39,7 @@ def check_earth_engine():
 def check_osmnx():
     import osmnx as ox
 
-    ox.settings.cache_folder = str(config.DATA_RAW / "osmnx")
+    ox.settings.cache_folder = str(config.OSMNX_CACHE)
     water = ox.features_from_bbox(config.BBOX, {"water": "river"})
     polys = water[
         water.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
@@ -62,19 +63,19 @@ def check_open_meteo():
     resp = requests.get(
         "https://archive-api.open-meteo.com/v1/archive",
         params={
-            "latitude": PUNE_LAT,
-            "longitude": PUNE_LON,
+            "latitude": LAT,
+            "longitude": LON,
             "start_date": "2025-03-01",
             "end_date": "2025-03-31",
             "daily": "temperature_2m_mean",
-            "timezone": "Asia/Kolkata",
+            "timezone": REGION.timezone,
         },
         timeout=30,
     )
     resp.raise_for_status()
     daily = resp.json()["daily"]
     first = list(zip(daily["time"][:3], daily["temperature_2m_mean"][:3]))
-    return "Pune daily mean temperature, March 2025, first 3: " + ", ".join(
+    return f"{REGION.city} daily mean temperature, March 2025, first 3: " + ", ".join(
         f"{d} {t} C" for d, t in first
     )
 

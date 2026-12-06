@@ -8,7 +8,7 @@ PANEL = "#F3F5F0"
 WELL = "#DDE2DA"
 INK = "#22282A"
 INK_2 = "#5B6663"
-INK_3 = "#8D9792"
+INK_3 = "#606865"  # 4.7:1 on GROUND, 5.2:1 on PANEL (WCAG AA for small text)
 RULE = "#C9D0CA"
 RIVER = "#5E7F86"
 BLOOM = "#6B5B9A"  # only for stretches forecast to cross the action line
@@ -358,6 +358,44 @@ iframe[title="streamlit_folium.st_folium"] {{
 .aq-dispatch-head dt {{ color: {INK_2}; font-weight: 500; }}
 .aq-dispatch-head dd {{ color: {INK}; margin: 0; font-variant-numeric: tabular-nums; }}
 .aq-dispatch-cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }}
+.aq-dispatch-cols.aq-dispatch-one {{ grid-template-columns: 1fr; }}
+/* Colour key for the coverage ramp: every colour has its range in words */
+.aq-legend {{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: {INK_2};
+  margin: 4px 0 8px;
+}}
+.aq-key {{ display: inline-flex; align-items: center; gap: 6px; }}
+.aq-swatch {{ display: inline-block; width: 16px; height: 10px; border-radius: 2px; }}
+/* Text alternative to the map and ribbon */
+.aq-table {{
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  color: {INK};
+  font-variant-numeric: tabular-nums;
+}}
+.aq-table caption {{
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: {INK_2};
+  padding: 0 0 8px;
+}}
+.aq-table th, .aq-table td {{
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid {RULE};
+  font-weight: 400;
+}}
+.aq-table thead th {{ font-weight: 500; color: {INK_2}; }}
+.aq-table tbody th {{ font-weight: 500; }}
+.aq-table .n {{ text-align: right; }}
 .aq-dispatch-lang {{ font-size: 12px; font-weight: 500; color: {INK_3}; margin: 0 0 4px; }}
 .aq-dispatch-summary {{ font-size: 13px; line-height: 1.5; color: {INK}; margin: 0 0 8px; }}
 .mr .aq-dispatch-summary, .mr .aq-act-reason {{ line-height: 1.6; }}

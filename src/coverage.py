@@ -1,6 +1,7 @@
-"""M4: floating-vegetation coverage per stretch for every clear dry-season pass, 2019-2026.
+"""M4: floating-vegetation coverage per stretch for every clear dry-season pass.
 
-For each Oct-May Sentinel-2 day over BBOX with < 20% cloud: Cloud Score+ mask
+For each Sentinel-2 day in the region's dry months (Oct-May for Pune) over BBOX with
+< 20% cloud: Cloud Score+ mask
 (cs_cdf >= 0.6), classify the channel (trained RF, or the NDVI rule if
 model_metrics.json says so), and reduceRegions at 10 m per stretch. One small getInfo
 per pass (a whole-year map hits Earth Engine's concurrency limit with the RF), newest
@@ -11,6 +12,7 @@ Outputs
   data/processed/coverage.parquet          all finished years, valid_pixel_frac >= 0.6
   outputs/coverage.log                     progress (when run with nohup as in CLAUDE.md)
 Columns: date, stretch_id, pct (0-1), valid_pixel_frac, floating_m2
+The pixel-sum arithmetic is in src/aquasis/coverage_math.py.
 """
 
 import json
@@ -25,12 +27,12 @@ import ee  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import config  # noqa: E402
+from aquasis.coverage_math import COLUMNS, MIN_VALID, keep_valid, to_frame  # noqa: E402,F401
+from aquasis.timeseries import month_ranges  # noqa: E402
 from classifier import CLASSES, NDVI_RULE, add_indices, build_rf  # noqa: E402
 
-UTM = "EPSG:32643"
+UTM = config.UTM
 CS_MIN = 0.6
-MIN_VALID = 0.6
-COLUMNS = ["date", "stretch_id", "pct", "valid_pixel_frac", "floating_m2"]
 HYACINTH = CLASSES.index("hyacinth")
 
 
@@ -62,9 +64,9 @@ def classifier_fn():
 
 def dry_season_days(region, start, end):
     cs = ee.ImageCollection("GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED")
-    months = ee.Filter.Or(
-        ee.Filter.calendarRange(1, 5, "month"), ee.Filter.calendarRange(10, 12, "month")
-    )
+    # Pune: [(1, 5), (10, 12)], i.e. January-May or October-December
+    ranges = [ee.Filter.calendarRange(a, b, "month") for a, b in month_ranges(config.DRY_MONTHS)]
+    months = ranges[0] if len(ranges) == 1 else ee.Filter.Or(*ranges)
     return (
         ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
         .filterBounds(region)
@@ -130,19 +132,6 @@ def coverage_rows(stretches, classify, start, end):
     return rows
 
 
-def to_frame(rows):
-    df = pd.DataFrame(rows)
-    if df.empty:
-        return pd.DataFrame(columns=COLUMNS)
-    for c in ("total", "valid", "floating"):
-        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0)
-    df["valid_pixel_frac"] = (df["valid"] / df["total"].where(df["total"] > 0)).fillna(0.0)
-    df["pct"] = (df["floating"] / df["valid"].where(df["valid"] > 0)).fillna(0.0)
-    df["floating_m2"] = df["floating"] * 100.0  # 10 m pixels
-    df["date"] = pd.to_datetime(df["date"])
-    return df[COLUMNS].sort_values(["date", "stretch_id"]).reset_index(drop=True)
-
-
 def run_year(stretches, classify, year):
     return coverage_rows(stretches, classify, f"{year}-01-01", f"{year + 1}-01-01")
 
@@ -151,9 +140,8 @@ def combine():
     parts = [pd.read_parquet(p) for p in sorted(config.DATA_PROCESSED.glob("coverage_[0-9]*.parquet"))]
     if not parts:
         return None
-    df = pd.concat(parts, ignore_index=True)
-    kept = df[df["valid_pixel_frac"] >= MIN_VALID].sort_values(["date", "stretch_id"])
-    kept.reset_index(drop=True).to_parquet(config.COVERAGE_PARQUET, index=False)
+    kept = keep_valid(pd.concat(parts, ignore_index=True))
+    kept.to_parquet(config.COVERAGE_PARQUET, index=False)
     return kept
 
 

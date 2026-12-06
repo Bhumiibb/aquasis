@@ -1,0 +1,17 @@
+[project]
+name = "aquasis"
+version = "1.1.0"
+description = "Satellite river observatory: floating vegetation per river stretch from Sentinel-2, with attribution, a two-week forecast and a dispatch note."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+]
+markers = [
+    "slow: runs the whole Streamlit page or a full pipeline step (deselect with -m 'not slow')",
+]

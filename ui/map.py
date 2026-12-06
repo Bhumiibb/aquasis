@@ -1,4 +1,10 @@
-"""Folium map per DESIGN.md: Positron no-labels, centreline polylines in the coverage ramp."""
+"""Folium map per DESIGN.md: Positron no-labels, centreline polylines in the coverage ramp.
+
+Place labels and the confluence label come from the region profile ([places] and
+[channel] confluence_label in regions/<id>.toml).
+"""
+
+from html import escape
 
 import folium
 from branca.element import MacroElement, Template
@@ -12,15 +18,6 @@ BASEMAP = ("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/"
            "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
 ATTRIBUTION = "Esri, HERE, Garmin, OpenStreetMap contributors"
 
-# Own place labels (lat, lon). The Sangam label is placed from the data when it can be.
-PLACES = {
-    "Aundh": (18.5600, 73.8080),
-    "Dapodi": (18.5830, 73.8330),
-    "Sangam": (18.5330, 73.8640),
-    "Koregaon Park": (18.5370, 73.8950),
-    "Mundhwa": (18.5300, 73.9300),
-    "Kharadi": (18.5530, 73.9420),
-}
 
 
 class _ZoomBottomRight(MacroElement):
@@ -70,7 +67,7 @@ def _label_icon(text, align="left"):
         icon_anchor=(width if align == "right" else 0, 9),
         html=(
             f'<div style="font-family:{theme.FONT};font-size:12px;font-weight:500;'
-            f'color:{theme.INK_2};white-space:nowrap;text-align:{align};">{text}</div>'
+            f'color:{theme.INK_2};white-space:nowrap;text-align:{align};">{escape(text)}</div>'
         ),
     )
 
@@ -79,8 +76,21 @@ def _coords(geom):
     return [(y, x) for x, y in geom.coords]
 
 
-def build_map(lines, pct_by_id, selected_id):
-    """lines: centrelines GeoDataFrame (EPSG:4326); pct_by_id: {stretch_id: fraction or None}."""
+def label_positions(lines, places, confluence_label):
+    """Own place labels (name -> (lat, lon)). The confluence label is placed from the data
+    when a stretch is marked is_sangam: right-aligned just west of the confluence."""
+    out = dict(places)
+    if "is_sangam" in lines:
+        conf = lines[lines["is_sangam"].astype(bool)]
+        if len(conf):
+            x0, y0 = conf.geometry.iloc[0].coords[0]
+            out[confluence_label] = (y0 - 0.002, x0 - 0.006)
+    return out
+
+
+def build_map(lines, pct_by_id, selected_id, places=None, confluence_label="Confluence"):
+    """lines: centrelines GeoDataFrame (EPSG:4326); pct_by_id: {stretch_id: fraction or None};
+    places: {name: (lat, lon)} from the region profile."""
     # scroll_wheel_zoom off: scrolling the page must not zoom the map; use the +/- control
     m = folium.Map(tiles=None, zoom_control=False, control_scale=False, prefer_canvas=False,
                    scroll_wheel_zoom=False)
@@ -108,14 +118,8 @@ def build_map(lines, pct_by_id, selected_id):
             tooltip=tip,
         ).add_to(m)
 
-    places = dict(PLACES)
-    sangam = lines[lines["is_sangam"]]
-    if len(sangam):
-        # Right-aligned just west of the confluence, clear of the line coming down from Dapodi
-        x0, y0 = sangam.geometry.iloc[0].coords[0]
-        places["Sangam"] = (y0 - 0.002, x0 - 0.006)
-    for name, (lat, lon) in places.items():
-        align = "right" if name == "Sangam" else "left"
+    for name, (lat, lon) in label_positions(lines, places or {}, confluence_label).items():
+        align = "right" if name == confluence_label else "left"
         folium.Marker((lat, lon), icon=_label_icon(name, align), interactive=False).add_to(m)
 
     minx, miny, maxx, maxy = lines.total_bounds

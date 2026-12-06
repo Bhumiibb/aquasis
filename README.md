@@ -98,6 +98,91 @@ python src/brief.py            # Gemini dispatch note
 
 `src/make_mock.py` writes sample coverage for UI work. `tools/shoot.py` takes design-QA screenshots; it needs `pip install playwright`.
 
+## Use it on another river
+
+Pune is just one region profile. Everything specific to a river and a city lives in
+`regions/<id>.toml`:
+- the bounding box, timezone and dry-season months;
+- the OSM river names and flow direction;
+- the hotspot reach;
+- the civic bodies and their stretch ranges;
+- map labels;
+- an optional second language for the dispatch note.
+
+1. Copy `regions/template.toml` to `regions/<id>.toml` and fill it in. The loader checks
+   every field and stops early with a clear message, for example "bbox must be [west,
+   south, east, north]".
+2. Pick the region and run the pipeline as above:
+
+   ```
+   $env:AQUASIS_REGION = "<id>"       # macOS/Linux: export AQUASIS_REGION=<id>
+   python src/check_services.py      # lists the river names OSM has in your box
+   python src/channel.py
+   ```
+
+3. Each region writes to its own `data/processed/<id>/` and `outputs/<id>/`, so regions
+   never mix. The UTM zone is computed from the box, in either hemisphere.
+
+The detection itself is not tied to Pune. It looks for floating vegetation on open water
+with Sentinel-2, which covers the whole planet every 5 days. For a new river, label a
+few dozen pixels with `src/label_tool.py` before trusting the classifier.
+
+## Code layout
+
+```
+src/aquasis/       pure logic, no Earth Engine, network or Streamlit (fully unit-tested)
+  region.py        load and validate regions/<id>.toml
+  geo.py           UTM zone, OSM name matching, centreline end points
+  timeseries.py    dry-season labels and windows, 5-day grid, gap-aware resampling
+  attribution.py   lagged correlation with the hotspot
+  forecast.py      features, train/test split, action-line rule
+  biomass.py       area to wet tonnes and biogas
+  coverage_math.py pixel sums to coverage rows
+  brief_rules.py   dispatch-note facts, prompt and reply validation
+src/*.py           one pipeline step each: read, call Earth Engine/OSM/Gemini, write
+ui/context.py      the numbers for the selected pass (no Streamlit)
+ui/text.py         every sentence the page prints (no Streamlit)
+ui/sections/       one module per part of the page (masthead, tabs, ribbon, footer)
+app.py             70-line orchestrator (was 360 lines)
+tests/             pytest suite
+```
+
+## Testing
+
+```
+.venv/Scripts/pip install -r requirements-dev.txt
+.venv/Scripts/python -m pytest              # about 160 tests, under 30 s, no keys or network
+.venv/Scripts/python -m pytest -m "not slow"  # skip the full-page Streamlit runs
+```
+
+- **Pure logic:** every function in `src/aquasis/` is tested on a small synthetic river.
+  The synthetic river uses the template profile, so the tests also prove nothing depends
+  on Pune.
+- **Regression:** `tests/test_data_files.py` checks the committed data against its schema.
+  It also rebuilds the attribution from `coverage.parquet` and compares it with
+  `outputs/attribution.csv`.
+- **Contract:** the Gemini reply validator is tested with nine kinds of broken replies.
+  The saved dispatch note must pass it.
+- **UI:** components are tested for HTML escaping, table markup and no emoji. Colour
+  tokens are tested for WCAG contrast. The page text is tested sentence by sentence.
+- **Whole page:** Streamlit's `AppTest` runs `app.py` headless, including the empty
+  state and picking a stretch with the keyboard selector.
+- **CI:** `.github/workflows/tests.yml` runs the suite on Python 3.11 and 3.13 on every push.
+
+## Accessibility
+
+- All text meets WCAG 2.2 AA contrast. The lightest text colour was darkened to 4.7:1
+  on the page background, and a test enforces this.
+- Colour never carries meaning alone. A colour key names each coverage range, and every
+  stretch has its number in a tooltip and in the table.
+- **Coverage by stretch** is a real HTML table with a caption and row and column headers.
+  It is the text alternative to the map and the ribbon. The ribbon also has a
+  screen-reader summary, for example "Highest: MM-16 Ram Housing Society, 85%".
+- Every stretch can be picked from the keyboard with the Stretch selector, not only by
+  clicking the map. Focus rings are visible on every control.
+- The dispatch note marks each language with its `lang` attribute, so screen readers
+  switch voice for Marathi.
+
 ## Limitations
 
 - **Pixel size:** 10 m pixels mix water, mats and banks on narrow stretches, so coverage is approximate.
@@ -113,3 +198,5 @@ python src/brief.py            # Gemini dispatch note
 - **Pilot with PMC and PCMC:** compare AquaSis with their clearing logs and site photos for one dry season.
 - **Better classifier:** add labels from crews' photos and more dates to sharpen it.
 - **Weekly run:** run the pipeline after each Sentinel-2 pass and send the dispatch note to all three bodies on the same day.
+- **More rivers:** add profiles for other hyacinth-choked rivers and lakes (for example
+  Bengaluru's lakes or Lake Victoria) and retrain the classifier with local labels.

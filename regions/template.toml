@@ -1,0 +1,79 @@
+# AquaSis region profile template.
+#
+# Copy this file to regions/<id>.toml, replace every value, then run the pipeline with
+#   AQUASIS_REGION=<id>   (PowerShell: $env:AQUASIS_REGION = "<id>")
+# Data for the new region is written to data/processed/<data_subdir>/ and
+# outputs/<data_subdir>/, so it never mixes with another region's files.
+# tests/test_region.py loads this file, so it must stay valid.
+
+[region]
+id = "template"
+city = "Example City"
+river = "Example River"
+country = "Example Country"
+bbox = [10.00, 20.00, 10.20, 20.10]   # west, south, east, north (WGS84); keep it tight
+timezone = "UTC"                      # IANA name, e.g. "Africa/Lagos", "America/Bogota"
+weather_point = [20.05, 10.10]        # lat, lon inside the bbox
+# Months with usable optical passes (dry or low-cloud season), in season order.
+# A season that wraps the new year (e.g. Oct-May) is labelled by the year it ends in.
+dry_months = [11, 12, 1, 2, 3, 4]
+first_year = 2019
+last_year = 2026
+# train_end = "2024-12-31"            # optional; default is 31 Dec of last_year - 2
+stretch_prefix = "RV"                 # stretch ids become RV-01, RV-02, ...
+data_subdir = "template"
+
+[channel]
+flow = "west_to_east"                 # west_to_east, east_to_west, north_to_south, south_to_north
+# OSM waterway=river names, matched case-insensitively (spaces ignored).
+upstream = { include = ["example river"], exclude = [] }
+downstream = { include = ["example river"], exclude = [] }
+# tributary = { include = ["side river"], exclude = [] }  # optional: marks a confluence
+# end_after_place = "harbour"                              # optional: stop past this place
+end_after_m = 1500
+confluence_label = "Confluence"
+
+[hotspot]
+# The reach where floating mats or debris pile up; attribution compares upstream with it.
+name = "Lower reach"
+stretch_ids = ["RV-09", "RV-10"]
+mock_places = []
+
+# Civic bodies, upstream to downstream. Approximate ranges of stretch ids.
+[[jurisdictions]]
+name = "Upstream council"
+full_name = "Upstream Municipal Council"
+first = "RV-01"
+last = "RV-05"
+hints = []
+
+[[jurisdictions]]
+name = "City corporation"
+full_name = "City Municipal Corporation"
+first = "RV-06"
+last = "RV-99"
+hints = []
+
+# Optional: order of the bodies in the dispatch note (default: downstream body first).
+# [dispatch]
+# order = ["City corporation", "Upstream council"]
+
+# Map labels: name = [lat, lon]
+[places]
+"Upper reach" = [20.06, 10.03]
+"Lower reach" = [20.04, 10.17]
+
+# Optional second language for the dispatch note. Leave this table out for English only.
+# [language]
+# code = "sw"
+# name = "Swahili"
+# label = "Kiswahili"
+# script = "Latin"
+# script_range = ["a", "z"]
+# by = "Kabla ya"
+# about = "takriban"
+# tonnes = "tani"
+
+[labelling]
+mats = [["2025-03-01", "2025-04-01"]]
+clean = [["2025-11-01", "2026-01-01"]]

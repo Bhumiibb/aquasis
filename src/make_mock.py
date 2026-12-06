@@ -1,8 +1,9 @@
 """M4: sample coverage with the exact schema of coverage.parquet, so UI work can continue.
 
 Plausible dry-season curves peaking Mar-May, larger downstream, with peaks drifting
-downstream by about 10 days between the upper Mula and Mundhwa. The app shows a
-"Sample data" chip whenever it uses this file. Never mixed with real data.
+downstream by about 10 days between the upper river and the hotspot (Pune: the upper
+Mula and Mundhwa). The app shows a "Sample data" chip whenever it uses this file. Never
+mixed with real data.
 """
 
 import json
@@ -29,7 +30,8 @@ def stretches():
 
 
 def pass_dates(rng):
-    days = pd.date_range("2019-01-02", "2026-11-30", freq=f"{REVISIT_DAYS}D")
+    r = config.REGION
+    days = pd.date_range(f"{r.first_year}-01-02", f"{r.last_year}-11-30", freq=f"{REVISIT_DAYS}D")
     dry = days[days.month.isin(config.DRY_MONTHS)]
     return dry[rng.random(len(dry)) < KEEP_FRAC]
 
@@ -51,7 +53,8 @@ def main():
     for s in rows_meta:
         order = s["order"]
         base = 0.08 + 0.45 * (order / n) ** 1.3  # downstream stretches carry more
-        hotspot = 1.35 if s["place"].lower().startswith(("mundhwa", "kharadi", "keshav")) else 1.0
+        mock_places = tuple(p.lower() for p in config.REGION.mock_places)
+        hotspot = 1.35 if mock_places and s["place"].lower().startswith(mock_places) else 1.0
         for d in dates:
             doy = d.day_of_year
             amp = base * hotspot * year_scale[d.year]

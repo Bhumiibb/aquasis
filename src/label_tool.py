@@ -1,6 +1,7 @@
 """M3 step 1: label sheets for hand labelling (no interactive drawing).
 
-Picks one clear Sentinel-2 date with heavy mats (May 2025) and one clean date (Nov-Dec),
+Picks one clear Sentinel-2 date with heavy mats and one clean date (windows from the region
+profile; for Pune May 2025 and Nov-Dec),
 samples 90 channel pixels (about a third high-NDVI), and writes:
   outputs/label_sheet_<date>.png       numbered 200 x 200 m true-colour chips
   data/processed/labels_template.csv   point_id, date, lon, lat, label (label empty)
@@ -18,17 +19,15 @@ import pandas as pd  # noqa: E402
 
 import config  # noqa: E402
 
-UTM = "EPSG:32643"
+UTM = config.UTM
 SCALE = 10
 CS_MIN = 0.6  # Cloud Score+ cs_cdf threshold
 CHIP_PX = 20  # 200 m at 10 m
 PER_DATE = 45
 HIGH_PER_DATE = 15  # about a third high-NDVI
 NDVI_HIGH = 0.3
-WINDOWS = {
-    "mats": [("2025-05-01", "2025-06-01"), ("2025-03-01", "2025-04-01")],
-    "clean": [("2025-11-01", "2026-01-01"), ("2024-11-01", "2025-01-01")],
-}
+# Date windows from the region profile [labelling]; Pune: May 2025 (mats), Nov-Dec (clean)
+WINDOWS = config.REGION.labelling
 
 
 def channel_geometry():

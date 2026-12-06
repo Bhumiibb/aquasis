@@ -13,7 +13,7 @@ from a good design studio.
 | well | #DDE2DA | Inset, inactive |
 | ink | #22282A | Text |
 | ink-2 | #5B6663 | Secondary text |
-| ink-3 | #8D9792 | Captions, axes |
+| ink-3 | #606865 | Captions, axes (darkened from #8D9792 to pass WCAG AA: 4.7:1 on ground) |
 | rule | #C9D0CA | Only where a division carries meaning |
 | river | #5E7F86 | Water, stretches without data, map river base |
 | bloom | #6B5B9A | Hyacinth flower; see below |
@@ -103,6 +103,21 @@ continue right as one 3px stroke. Ink, 24px tall, inline SVG. Also the favicon.
 - No exclamation marks, no "AI-powered", no "insights", no "Welcome".
 - Empty states say what to run or do next.
 - Assumed numbers carry the word "assumption" next to them.
+
+## Accessibility
+
+- Text meets WCAG 2.2 AA contrast: 4.5:1 for every text token on ground and panel
+  (ink 12.3, ink-2 4.9, ink-3 4.7 on ground). tests/test_theme.py checks this.
+- Colour never carries meaning alone: every coverage colour has a number next to it in
+  a tooltip, the ramp legend or the stretch table.
+- The map and the ribbon have a text alternative: "Coverage by stretch" is a real HTML
+  table with a caption and column headers.
+- Every stretch can be picked from the keyboard with the Stretch selector under the ribbon,
+  not only by clicking the map.
+- Visible 2px ink focus ring on every control. Text in Marathi (or another language from
+  the region profile) carries its lang attribute so screen readers switch voice.
+- Region names (city, river, bodies, places) come from regions/<id>.toml; nothing in ui/
+  is specific to Pune.
 
 ## Never
 

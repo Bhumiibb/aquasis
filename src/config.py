@@ -1,15 +1,29 @@
-"""Shared settings for every AquaSis pipeline step and the app."""
+"""Shared settings for every AquaSis pipeline step and the app.
+
+The river and city come from a region profile, regions/<id>.toml, picked by the
+AQUASIS_REGION environment variable (default: pune). Nothing below is Pune-specific
+except the cited biomass assumptions, which a profile may override.
+"""
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from aquasis.region import DEFAULT_REGION, load_region  # noqa: E402
+
 # Paths
 ROOT = Path(__file__).resolve().parent.parent
-DATA_RAW = ROOT / "data" / "raw"
-DATA_PROCESSED = ROOT / "data" / "processed"
-OUTPUTS = ROOT / "outputs"
+load_dotenv(ROOT / ".env")
+
+REGION = load_region(os.getenv("AQUASIS_REGION", DEFAULT_REGION))
+
+DATA_RAW = ROOT / "data" / "raw" / REGION.data_subdir
+DATA_PROCESSED = ROOT / "data" / "processed" / REGION.data_subdir
+OUTPUTS = ROOT / "outputs" / REGION.data_subdir
+OSMNX_CACHE = ROOT / "data" / "raw" / "osmnx"  # shared across regions
 STATIC = ROOT / "static"
 FONTS = STATIC / "fonts"
 
@@ -24,10 +38,11 @@ ATTRIBUTION_CSV = OUTPUTS / "attribution.csv"
 FORECAST_CSV = OUTPUTS / "forecast.csv"
 BRIEFS_JSON = OUTPUTS / "briefs.json"
 
-# Area and time
-BBOX = (73.78, 18.48, 74.00, 18.62)  # (west, south, east, north), Pune
-YEARS = list(range(2019, 2027))  # 2019-2026
-DRY_MONTHS = [10, 11, 12, 1, 2, 3, 4, 5]  # Oct-May
+# Area and time (from the region profile)
+BBOX = REGION.bbox  # (west, south, east, north)
+UTM = REGION.utm_crs  # metric CRS for this area, e.g. EPSG:32643 for Pune
+YEARS = REGION.years
+DRY_MONTHS = list(REGION.dry_months)
 CLOUD_MAX = 20  # max CLOUDY_PIXEL_PERCENTAGE per scene
 ACTION_LINE = 0.40  # coverage fraction that triggers clearing
 
@@ -51,7 +66,6 @@ WET_KG_PER_M2 = 3.8
 BIOGAS_M3_PER_T = 17
 
 # Keys from .env (never print these)
-load_dotenv(ROOT / ".env")
 EE_PROJECT = os.getenv("EE_PROJECT")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL")

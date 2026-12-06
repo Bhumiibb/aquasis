@@ -76,20 +76,20 @@ def forecast_style():
     )
 
 
-def _season_window(d):
-    """Dry season (1 Oct to 31 May) that contains date d."""
-    import pandas as pd
+def _season_window(d, dry_months):
+    """Dry season that contains date d (Pune: 1 Oct to 31 May)."""
+    from aquasis.timeseries import season_window
 
-    d = pd.Timestamp(d)
-    y = d.year if d.month >= 10 else d.year - 1
-    return pd.Timestamp(y, 10, 1), pd.Timestamp(y + 1, 5, 31)
+    return season_window(d, dry_months)
 
 
-def stretch_chart(obs, action_line, selected_date, forecast=None, mae=None, max_gap_days=15):
+def stretch_chart(obs, action_line, selected_date, dry_months, forecast=None, mae=None,
+                  max_gap_days=15):
     """Coverage of one stretch on every clear pass, in percent.
 
-    obs: frame with date and pct (0-1). forecast: dict with base_date, pct_current,
-    forecast_date, pct_forecast (0-1), or None. mae: forecast MAE as a fraction for the band.
+    obs: frame with date and pct (0-1). dry_months: the region's dry months in season
+    order. forecast: dict with base_date, pct_current, forecast_date, pct_forecast (0-1),
+    or None. mae: forecast MAE as a fraction for the band.
     The x range opens on the dry season of selected_date; double-click shows all years.
     """
     import pandas as pd
@@ -118,7 +118,7 @@ def stretch_chart(obs, action_line, selected_date, forecast=None, mae=None, max_
             marker=dict(size=11, color="rgba(0,0,0,0)", line=dict(color=theme.INK, width=2)),
         ))
 
-    start, end = _season_window(selected_date)
+    start, end = _season_window(selected_date, dry_months)
     in_season = obs[(obs["date"] >= start) & (obs["date"] <= end)]
     last = in_season["date"].max() if len(in_season) else end
 

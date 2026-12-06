@@ -1,4 +1,8 @@
-"""M2: Mula-Mutha channel mask, one upstream-to-downstream centreline, ~1 km stretches.
+"""M2: river channel mask, one upstream-to-downstream centreline, ~1 km stretches.
+
+The river names, flow direction, end point and civic bodies come from the region profile
+(regions/<id>.toml); for Pune that is the Mula entering from the west and the Mula-Mutha
+leaving to the east, past Kharadi.
 
 Outputs
   data/processed/stretches.geojson    channel polygon piece per stretch (for Earth Engine)
@@ -20,28 +24,26 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box  # no
 from shapely.ops import split, substring, unary_union  # noqa: E402
 
 import config  # noqa: E402
+from aquasis.geo import end_points, name_matches  # noqa: E402
+from aquasis.region import propose_ranges  # noqa: E402
 
-UTM = "EPSG:32643"
+REGION = config.REGION
+UTM = config.UTM
 LINE_BUFFER_M = 35  # where OSM has only a river line
 SHRINK_M = 10  # inward buffer against bank and bridge mixed pixels
 CORRIDOR_M = 150  # keep only water this close to the centreline
 CUT_HALF_M = 160  # half-length of the perpendicular cuts between stretches
 STRETCH_M = 1000
 GAP_SNAP_M = 80  # join OSM line pieces whose ends are this close
-PAST_KHARADI_M = 1500  # end the centreline this far downstream of Kharadi
 MIN_WIDTH_M = 40
 SUBURB_MAX_M = 1500  # prefer suburb names (Aundh, Dapodi) over small neighbourhoods
 POLY_FRAC_MIN = 0.5  # below this share of OSM-polygon area, the width is not measured
 
-# Filled after the boundaries are confirmed: {"PCMC": ("MM-01", "MM-05"), ...}
-# Approximate: the Mula is itself the PMC / PCMC boundary along several stretches.
-JURISDICTION_RANGES = {  # confirmed by the user, 6 Dec 2026
-    "PCMC": ("MM-01", "MM-12"),
-    "Khadki Cantonment": ("MM-13", "MM-19"),
-    "PMC": ("MM-20", "MM-31"),
-}
+# Jurisdiction ranges come from the region profile. For Pune they were confirmed by the
+# user on 6 Dec 2026; approximate, since the Mula is itself the PMC / PCMC boundary along
+# several stretches.
 
-ox.settings.cache_folder = str(config.DATA_RAW / "osmnx")
+ox.settings.cache_folder = str(config.OSMNX_CACHE)
 ox.settings.use_cache = True
 
 
@@ -51,7 +53,7 @@ def bbox_utm():
 
 
 def load_osm():
-    """OSM returns whole ways that cross the box (the Mula runs far west): clip to BBOX."""
+    """OSM returns whole ways that cross the box (Pune's Mula runs far west): clip to BBOX."""
     frame = bbox_utm()
 
     ways = ox.features_from_bbox(config.BBOX, {"waterway": "river"})
@@ -88,24 +90,26 @@ def nearest_place(places, pt):
     return places.loc[places.distance(pt).idxmin(), "name"]
 
 
-def is_mula(name):
-    n = name.lower()
-    return "mula" in n and "mutha" not in n
+def is_upstream(name):
+    """Pune: "Mula" but not "Mutha"."""
+    return name_matches(name, REGION.upstream.include, REGION.upstream.exclude)
 
 
-def is_mula_mutha(name):
-    n = name.lower().replace(" ", "")
-    return "mula-mutha" in n or "mulamutha" in n
+def is_downstream(name):
+    """Pune: "Mula-Mutha" or "Mula Mutha"."""
+    return name_matches(name, REGION.downstream.include, REGION.downstream.exclude)
 
 
-def is_mutha(name):
-    n = name.lower()
-    return "mutha" in n and "mula" not in n
+def is_tributary(name):
+    """Pune: "Mutha" but not "Mula" (meets the main line at the Sangam)."""
+    t = REGION.tributary
+    return bool(t) and name_matches(name, t.include, t.exclude)
 
 
 def build_centreline(ways, places):
-    """Westmost Mula end to eastmost Mula-Mutha end, through the OSM line network."""
-    main = ways[ways["name"].map(lambda n: is_mula(n) or is_mula_mutha(n))]
+    """Upstream river's first node to downstream river's last node, through the OSM line
+    network (Pune: westmost Mula end to eastmost Mula-Mutha end)."""
+    main = ways[ways["name"].map(lambda n: is_upstream(n) or is_downstream(n))]
     graph = nx.Graph()
     for geom in main.geometry:
         coords = [(round(x, 1), round(y, 1)) for x, y in geom.coords]
@@ -124,26 +128,31 @@ def build_centreline(ways, places):
         if best is not None and math.dist(a, best) <= GAP_SNAP_M:
             graph.add_edge(a, best, weight=math.dist(a, best))
 
-    mula_nodes = {
+    up_nodes = {
         (round(x, 1), round(y, 1))
-        for g in main[main["name"].map(is_mula)].geometry
+        for g in main[main["name"].map(is_upstream)].geometry
         for x, y in g.coords
     }
-    mm_nodes = {
+    down_nodes = {
         (round(x, 1), round(y, 1))
-        for g in main[main["name"].map(is_mula_mutha)].geometry
+        for g in main[main["name"].map(is_downstream)].geometry
         for x, y in g.coords
     }
-    start = min(mula_nodes, key=lambda n: n[0])  # Mula enters from the west
-    end = max(mm_nodes, key=lambda n: n[0])  # Mula-Mutha leaves to the east
+    if not up_nodes or not down_nodes:
+        raise RuntimeError("No OSM waterway=river line matches the [channel] upstream or "
+                           "downstream names in the region profile; check them with "
+                           "src/check_services.py, which lists the river names in BBOX.")
+    start, end = end_points(up_nodes, down_nodes, REGION.flow)
     path = nx.shortest_path(graph, start, end, weight="weight")
     line = LineString(path)
 
-    kharadi = places[places["name"].str.lower().str.contains("kharadi")]
-    if len(kharadi):
-        cut = line.project(kharadi.geometry.iloc[0]) + PAST_KHARADI_M
-        if cut < line.length:
-            line = substring(line, 0, cut)
+    if REGION.end_after_place:  # Pune: stop 1.5 km past Kharadi
+        stop = places[places["name"].str.lower().str.contains(REGION.end_after_place.lower(),
+                                                               regex=False)]
+        if len(stop):
+            cut = line.project(stop.geometry.iloc[0]) + REGION.end_after_m
+            if cut < line.length:
+                line = substring(line, 0, cut)
     return line
 
 
@@ -193,10 +202,11 @@ def split_channel(channel, line, n, seg):
 
 
 def confluence_point(ways, line):
-    """Where the Mutha arm meets the main line: the Mutha end nearest the centreline."""
-    mutha = ways[ways["name"].map(is_mutha)]
+    """Where the tributary meets the main line: its end nearest the centreline
+    (Pune: the Mutha joining the Mula at the Sangam). None without a tributary."""
+    trib = ways[ways["name"].map(is_tributary)]
     best, best_d = None, float("inf")
-    for geom in mutha.geometry:
+    for geom in trib.geometry:
         for pt in (Point(geom.coords[0]), Point(geom.coords[-1])):
             d = line.distance(pt)
             if d < best_d:
@@ -205,11 +215,7 @@ def confluence_point(ways, line):
 
 
 def jurisdiction_for(idx):
-    sid = f"MM-{idx + 1:02d}"
-    for body, (first, last) in JURISDICTION_RANGES.items():
-        if first <= sid <= last:
-            return body
-    return "unassigned"
+    return REGION.jurisdiction_for(REGION.stretch_id(idx))
 
 
 def build_stretches():
@@ -234,7 +240,7 @@ def build_stretches():
         measured = poly_frac >= POLY_FRAC_MIN
         rows.append(
             dict(
-                stretch_id=f"MM-{i + 1:02d}",
+                stretch_id=REGION.stretch_id(i),
                 order=i + 1,
                 length_m=round(centre.length, 1),
                 area_m2=round(area, 1),
@@ -265,9 +271,8 @@ def write_geojson(gdf, path):
         "jurisdiction": (
             "approximate; ranges confirmed by the user from OSM place names "
             "(the river is often itself the boundary between bodies)"
-            if JURISDICTION_RANGES
-            else "approximate; proposed from OSM place names, confirm before use"
         ),
+        "region": REGION.id,
         "crs_source": UTM,
         "built_from": "OSM water=river polygons plus waterway=river lines buffered "
         f"{LINE_BUFFER_M} m, shrunk {SHRINK_M} m",
@@ -309,8 +314,8 @@ def render_png(rows, line, path):
     ax.set_axis_off()
     ax.set_aspect("equal")
     ax.text(
-        0, 1.02, "Mula-Mutha stretches, upstream (west) to downstream (east). "
-        "Grey ids: narrower than 40 m.",
+        0, 1.02, f"{REGION.river} stretches, upstream to downstream "
+        f"({REGION.flow.replace('_', ' ')}). Grey ids: narrower than {MIN_WIDTH_M} m.",
         transform=ax.transAxes, fontsize=9, color=theme.INK_2, family=family,
     )
     fig.savefig(path, facecolor=theme.GROUND, bbox_inches="tight")
@@ -318,24 +323,9 @@ def render_png(rows, line, path):
 
 
 def propose_jurisdiction(rows):
-    """Contiguous PCMC / Khadki Cantonment / PMC ranges from place names, for confirmation."""
-    pcmc_words = ("sangvi", "pimple", "pimpri", "dapodi", "kasarwadi", "wakad", "rahatani",
-                  "chinchwad", "bhosari", "phugewadi")
-    khadki_words = ("khadki", "kirkee", "range hills", "bopkhel")
-    last_pcmc = max((i for i, r in enumerate(rows)
-                     if any(w in r["place"].lower() for w in pcmc_words)), default=-1)
-    khadki = [i for i, r in enumerate(rows)
-              if i > last_pcmc and any(w in r["place"].lower() for w in khadki_words)]
-    last_khadki = max(khadki, default=last_pcmc)
-    ranges = {}
-    if last_pcmc >= 0:
-        ranges["PCMC"] = (rows[0]["stretch_id"], rows[last_pcmc]["stretch_id"])
-    if last_khadki > last_pcmc:
-        ranges["Khadki Cantonment"] = (rows[last_pcmc + 1]["stretch_id"],
-                                       rows[last_khadki]["stretch_id"])
-    if last_khadki + 1 < len(rows):
-        ranges["PMC"] = (rows[last_khadki + 1]["stretch_id"], rows[-1]["stretch_id"])
-    return ranges
+    """Contiguous body ranges from place names and the profile's hints, for checking."""
+    return propose_ranges([r["place"] for r in rows], [r["stretch_id"] for r in rows],
+                          REGION.jurisdictions)
 
 
 def main():
@@ -361,8 +351,11 @@ def main():
         print(f"{r['stretch_id']}  {r['place'][:26]:<26} {r['mean_width_m']:>7.0f}  "
               f"{r['width_source']:<22} {'yes' if r['is_sangam'] else ''}")
     print()
-    if not JURISDICTION_RANGES:
-        print("Proposed jurisdiction (approximate, not yet applied):")
+    print("Jurisdiction from the region profile (approximate):")
+    for j in REGION.jurisdictions:
+        print(f"  {j.name}: {j.first} to {j.last}")
+    if any(j.hints for j in REGION.jurisdictions):
+        print("Proposed from OSM place names and the profile's hints, to check the profile:")
         for body, (a, b) in propose_jurisdiction(rows).items():
             print(f"  {body}: {a} to {b}")
 

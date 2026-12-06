@@ -1,0 +1,88 @@
+# AquaSis region profile: Pune, Mula-Mutha.
+# Everything that is specific to one river and city lives here. To monitor another river,
+# copy regions/template.toml, fill it in, and run the pipeline with AQUASIS_REGION=<id>.
+
+[region]
+id = "pune"
+city = "Pune"
+river = "Mula-Mutha"
+country = "India"
+bbox = [73.78, 18.48, 74.00, 18.62]   # west, south, east, north (WGS84)
+timezone = "Asia/Kolkata"
+weather_point = [18.52, 73.86]        # lat, lon for daily temperature
+dry_months = [10, 11, 12, 1, 2, 3, 4, 5]  # months with usable optical passes, season order
+first_year = 2019
+last_year = 2026
+train_end = "2024-12-31"              # forecast trains up to here and is tested after it
+stretch_prefix = "MM"
+data_subdir = ""                      # "" keeps data/processed and outputs at the top level
+
+[channel]
+# The centreline runs from the upstream river's first node to the downstream river's last
+# node, following OSM waterway=river lines. Names are matched case-insensitively; spaces
+# are ignored too.
+flow = "west_to_east"                 # west_to_east, east_to_west, north_to_south, south_to_north
+upstream = { include = ["mula"], exclude = ["mutha"] }
+downstream = { include = ["mula-mutha", "mulamutha"], exclude = [] }
+tributary = { include = ["mutha"], exclude = ["mula"] }  # optional: marks the confluence
+end_after_place = "kharadi"           # optional: stop the centreline past this OSM place
+end_after_m = 1500
+confluence_label = "Sangam"
+
+[hotspot]
+# The reach where mats pile up; attribution compares every upstream stretch with it.
+name = "Mundhwa"
+stretch_ids = ["MM-27", "MM-28"]
+mock_places = ["mundhwa", "kharadi", "keshav"]  # only for src/make_mock.py sample data
+
+# Civic bodies in upstream-to-downstream order. Ranges are approximate.
+[[jurisdictions]]
+name = "PCMC"
+full_name = "PCMC"
+first = "MM-01"
+last = "MM-12"
+hints = ["sangvi", "pimple", "pimpri", "dapodi", "kasarwadi", "wakad", "rahatani",
+         "chinchwad", "bhosari", "phugewadi"]
+
+[[jurisdictions]]
+name = "Khadki Cantonment"
+full_name = "Khadki Cantonment Board"
+first = "MM-13"
+last = "MM-19"
+hints = ["khadki", "kirkee", "range hills", "bopkhel"]
+
+[[jurisdictions]]
+name = "PMC"
+full_name = "PMC"
+first = "MM-20"
+last = "MM-31"
+hints = []
+
+# Order of the bodies in the dispatch note (default: downstream body first).
+[dispatch]
+order = ["PMC", "PCMC", "Khadki Cantonment"]
+
+# Map labels: name = [lat, lon]
+[places]
+"Aundh" = [18.5600, 73.8080]
+"Dapodi" = [18.5830, 73.8330]
+"Sangam" = [18.5330, 73.8640]
+"Koregaon Park" = [18.5370, 73.8950]
+"Mundhwa" = [18.5300, 73.9300]
+"Kharadi" = [18.5530, 73.9420]
+
+# Second language for the dispatch note (English is always written).
+[language]
+code = "mr"
+name = "Marathi"
+label = "मराठी"
+script = "Devanagari"
+script_range = ["ऀ", "ॿ"]
+by = "मुदत"
+about = "सुमारे"
+tonnes = "टन"
+
+# Date windows for the hand-labelling sheets: one with heavy mats, one clean.
+[labelling]
+mats = [["2025-05-01", "2025-06-01"], ["2025-03-01", "2025-04-01"]]
+clean = [["2025-11-01", "2026-01-01"], ["2024-11-01", "2025-01-01"]]

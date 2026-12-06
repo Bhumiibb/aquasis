@@ -183,6 +183,45 @@ FULL SCREEN MUST EXIST BY 16:40.
   overwrite existing hand labels (pass --force). No key in the working tree; .env is
   gitignored. Not done (needs git, user's call): git history check, commit, push; video.
 
+## M10 Testability, accessibility and other rivers (after submission, 6 Dec 2026)
+- Goal: raise the testing (0/100) and accessibility (30/100) scores, and make the tool
+  usable for rivers outside Pune, without changing any Pune result.
+- Status: done.
+  - **Region profiles:** regions/pune.toml and regions/template.toml, loaded and validated
+    by src/aquasis/region.py.
+    - Picked with the AQUASIS_REGION environment variable.
+    - Each region writes to its own data/processed/<id>/ and outputs/<id>/; Pune keeps
+      the top-level folders.
+    - The UTM zone is computed from the box.
+  - **Pure package src/aquasis/:** region, geo, timeseries, attribution, forecast,
+    biomass, coverage_math and brief_rules.
+    - The pipeline scripts now only read, call services and write.
+    - One fix found by a test: a flat series could get a meaningless r (float std of
+      about 1e-17), so the guard now uses nunique.
+  - **app.py split:** from 360 lines to 70.
+    - The numbers are in ui/context.py and the sentences in ui/text.py; neither calls
+      Streamlit.
+    - Each part of the page is a module in ui/sections/.
+  - **Accessibility:**
+    - ink-3 darkened from #8D9792 (2.5:1) to #606865 (4.7:1); DESIGN.md updated.
+    - Colour key for the ramp.
+    - "Coverage by stretch" HTML table with a caption and headers, as the text
+      alternative to the map and ribbon.
+    - The ribbon has a screen-reader summary.
+    - Keyboard note beside the Stretch selector.
+    - Dispatch columns carry lang attributes.
+  - **Tests:** 158 pytest tests in tests/, 11 s locally.
+    - pyproject.toml holds the pytest config; requirements-dev.txt adds pytest.
+    - .github/workflows/tests.yml runs them on Python 3.11 and 3.13.
+  - **Verified:**
+    - Reran channel, make_mock, coverage combine and analysis.
+    - stretches, centrelines, coverage and mock coverage are identical (geojson metadata
+      gains "region"); attribution.csv and forecast.csv are byte-identical; brief facts
+      are identical except is_mundhwa is now is_hotspot.
+    - The Gemini prompt for Pune is unchanged.
+    - App checked in the browser at 1440x900.
+  - Not done: git commit and push (user's call).
+
 ## Cut list (cut from the top when more than 20 minutes behind)
 1. Random Forest -> NDVI > 0.3 rule, only if the XGBoost metric exists.
 2. Dates before 2022.

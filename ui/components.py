@@ -98,6 +98,22 @@ RIBBON_W, RIBBON_H = 1376, 96
 _CELL_Y, _CELL_H, _GAP = 22, 28, 2
 
 
+def ribbon_label(stretches, pct_by_id, date_label):
+    """Screen-reader summary of the ribbon: what it shows and its highest stretch."""
+    n = len(stretches)
+    seen = {k: v for k, v in pct_by_id.items() if v is not None}
+    text = (f"River ribbon: {n} stretches from upstream to downstream, coloured by "
+            f"floating vegetation on {date_label}.")
+    if seen:
+        top = max(seen, key=seen.get)
+        place = dict(zip(stretches["stretch_id"], stretches["place"])).get(top, "")
+        text += (f" Highest: {top} {place}, {seen[top]:.0%}. {len(seen)} of {n} stretches "
+                 "had a clear view. The table under the ribbon lists every stretch.")
+    else:
+        text += " No stretch had a clear view."
+    return text
+
+
 def river_ribbon(stretches, pct_by_id, selected_id, forecast_ids, date_label):
     """Signature element (DESIGN.md): every stretch upstream to downstream as one cell.
 
@@ -154,13 +170,14 @@ def river_ribbon(stretches, pct_by_id, selected_id, forecast_ids, date_label):
             f'<text x="{a:.1f}" y="{by + 18}" class="lbl">{escape(body)}</text>'
         )
 
+    label = escape(ribbon_label(rows, pct_by_id, date_label), quote=True)
     svg = (
         f'<svg viewBox="0 0 {RIBBON_W} {RIBBON_H}" width="100%" style="display:block" '
         f'xmlns="http://www.w3.org/2000/svg" role="img" '
-        f'aria-label="River ribbon, upstream to downstream">{"".join(cells)}{"".join(brackets)}</svg>'
+        f'aria-label="{label}">{"".join(cells)}{"".join(brackets)}</svg>'
     )
     return (
-        "<!doctype html><html><head><style>"
+        '<!doctype html><html lang="en"><head><title>River ribbon</title><style>'
         "@font-face{font-family:'Anek Latin';src:url('/app/static/fonts/AnekLatin-Variable.ttf') "
         "format('truetype');font-weight:100 800;font-stretch:75% 125%;}"
         f"html,body{{margin:0;padding:0;background:{theme.GROUND};}}"
@@ -170,10 +187,11 @@ def river_ribbon(stretches, pct_by_id, selected_id, forecast_ids, date_label):
     )
 
 
-def masthead(date_label=None, sample=False):
+def masthead(date_label=None, sample=False, tagline="River observatory"):
     """Mark, wordmark and tagline on the left; the selected clear pass on the right.
 
     Pass date_label=None when the clear-pass selector widget sits beside it instead.
+    tagline comes from the region profile (Region.tagline).
     """
     chip_html = chip("Sample data", "sample") if sample else ""
     right = ""
@@ -186,7 +204,7 @@ def masthead(date_label=None, sample=False):
         '<div class="aq-masthead">'
         f'<div class="aq-brand">{sangam_img(24)}'
         '<span class="aq-wordmark">AquaSis</span>'
-        '<span class="aq-tagline">Mula-Mutha river observatory, Pune</span></div>'
+        f'<span class="aq-tagline">{escape(tagline)}</span></div>'
         f"{right}</div>"
     )
 
@@ -260,10 +278,58 @@ def key_values(pairs):
     return f'<dl class="aq-kv">{cells}</dl>'
 
 
-def _dispatch_column(part, lang):
-    """One language column of the dispatch note."""
-    mr = lang == "mr"
-    by_label, t_label, t_unit = ("मुदत", "सुमारे", "टन") if mr else ("Clear by", "about", "t")
+def ramp_legend():
+    """The coverage ramp with its ranges in words, so colour never stands alone."""
+    items, lower = [], 0
+    for upper, colour in theme.RAMP:
+        hi = round(upper * 100)
+        text = f"{lower}-{hi}%" if hi < 100 else f"over {lower}%"
+        items.append(f'<span class="aq-key"><span class="aq-swatch" style="background:{colour}">'
+                     f"</span>{text}</span>")
+        lower = hi
+    items.append(f'<span class="aq-key"><span class="aq-swatch" style="background:{theme.RIVER}">'
+                 "</span>no clear view</span>")
+    return (f'<div class="aq-legend" role="group" aria-label="Colour key: floating vegetation '
+            f'cover">{"".join(items)}</div>')
+
+
+def data_table(caption, headers, rows, numeric=()):
+    """An accessible HTML table: caption, column headers with scope, a row header first.
+
+    numeric: indexes of columns to right-align with tabular figures.
+    """
+    def cls(i):
+        return ' class="n"' if i in numeric else ""
+
+    def cell(i, v, tag):
+        scope = ' scope="row"' if tag == "th" else ""
+        return f"<{tag}{scope}{cls(i)}>{escape(str(v))}</{tag}>"
+
+    head = "".join(f'<th scope="col"{cls(i)}>{escape(h)}</th>' for i, h in enumerate(headers))
+    body = "".join(
+        "<tr>" + "".join(cell(i, v, "th" if i == 0 else "td") for i, v in enumerate(r)) + "</tr>"
+        for r in rows
+    )
+    return (f'<table class="aq-table"><caption>{escape(caption)}</caption>'
+            f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>")
+
+
+EN_LABELS = {"code": "en", "label": "English", "by": "Clear by", "about": "about",
+             "tonnes": "t", "css": ""}
+
+
+def language_labels(language):
+    """Dispatch labels for a region Language (or None for English only)."""
+    if language is None:
+        return None
+    css = "mr" if language.script.lower() == "devanagari" else ""
+    return {"code": language.code, "label": language.label, "by": language.by,
+            "about": language.about, "tonnes": language.tonnes, "css": css}
+
+
+def _dispatch_column(part, labels):
+    """One language column of the dispatch note. labels: EN_LABELS or language_labels()."""
+    by_label, t_label, t_unit = labels["by"], labels["about"], labels["tonnes"]
     acts = []
     for a in part.get("actions", []):
         tonnes = a.get("tonnes", "")
@@ -272,35 +338,39 @@ def _dispatch_column(part, lang):
             '<div class="aq-act">'
             f'<div class="aq-act-body">{escape(str(a.get("body", "")))}</div>'
             f'<div class="aq-act-stretch">{escape(str(a.get("stretch", "")))}</div>'
-            f'<div class="aq-act-meta">{by_label} {escape(str(a.get("by", "")))}, '
-            f"{t_label} {escape(tonnes)} {t_unit}</div>"
+            f'<div class="aq-act-meta">{escape(by_label)} {escape(str(a.get("by", "")))}, '
+            f"{escape(t_label)} {escape(tonnes)} {escape(t_unit)}</div>"
             f'<div class="aq-act-reason">{escape(str(a.get("reason", "")))}</div>'
             "</div>"
         )
     closing = part.get("closing", "")
     closing_html = f'<div class="aq-dispatch-close">{escape(closing)}</div>' if closing else ""
-    cls = ' class="mr" lang="mr"' if mr else ' lang="en"'
+    css = f' class="{labels["css"]}"' if labels["css"] else ""
     return (
-        f"<div{cls}>"
-        f'<div class="aq-dispatch-lang">{"मराठी" if mr else "English"}</div>'
+        f'<div{css} lang="{escape(labels["code"])}">'
+        f'<div class="aq-dispatch-lang">{escape(labels["label"])}</div>'
         f'<div class="aq-dispatch-summary">{escape(part.get("summary", ""))}</div>'
         f'{"".join(acts)}{closing_html}</div>'
     )
 
 
-def dispatch_note(brief):
-    """Municipal dispatch note: header block, then English and Marathi side by side."""
+def dispatch_note(brief, recipients, second=None):
+    """Municipal dispatch note: header block, then English and the region's language
+    side by side. recipients: the bodies in dispatch order; second: language_labels()."""
     facts = brief.get("facts", {})
     head = (
         '<dl class="aq-dispatch-head">'
-        "<dt>To</dt><dd>PMC, PCMC, Khadki Cantonment Board</dd>"
+        f"<dt>To</dt><dd>{escape(', '.join(recipients))}</dd>"
         f"<dt>Week of</dt><dd>{escape(facts.get('week_of', ''))}</dd>"
         f"<dt>From</dt><dd>Sentinel-2 pass of {escape(facts.get('pass_date', ''))}</dd>"
         "</dl>"
     )
-    cols = (f'<div class="aq-dispatch-cols">{_dispatch_column(brief.get("en", {}), "en")}'
-            f'{_dispatch_column(brief.get("mr", {}), "mr")}</div>')
-    return f'<div class="aq-dispatch">{head}{cols}</div>'
+    cols = _dispatch_column(brief.get("en", {}), EN_LABELS)
+    one = " aq-dispatch-one"
+    if second and second["code"] in brief:
+        cols += _dispatch_column(brief.get(second["code"], {}), second)
+        one = ""
+    return f'<div class="aq-dispatch">{head}<div class="aq-dispatch-cols{one}">{cols}</div></div>'
 
 
 def fine_print(text):
