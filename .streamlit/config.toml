@@ -1,0 +1,30 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+backgroundColor = "#E7EAE4"          # ground
+secondaryBackgroundColor = "#F3F5F0" # panel
+textColor = "#22282A"                # ink
+primaryColor = "#22282A"             # ink, so widgets stay quiet
+borderColor = "#C9D0CA"              # rule
+font = "Anek Latin, system-ui, sans-serif"
+headingFont = "Anek Latin, system-ui, sans-serif"
+baseFontSize = 15
+baseRadius = "6px"
+showWidgetBorder = false
+
+[[theme.fontFaces]]
+family = "Anek Latin"
+url = "app/static/fonts/AnekLatin-Variable.ttf"
+weight = "100 800"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Anek Devanagari"
+url = "app/static/fonts/AnekDevanagari-Variable.ttf"
+weight = "100 800"
+style = "normal"

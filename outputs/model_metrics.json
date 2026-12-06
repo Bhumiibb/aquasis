@@ -1,0 +1,94 @@
+{
+  "rf": {
+    "accuracy": 0.667,
+    "f1": {
+      "water": 0.667,
+      "hyacinth": 0.636,
+      "other": 0.727
+    },
+    "confusion_matrix": {
+      "labels": [
+        "water",
+        "hyacinth",
+        "other"
+      ],
+      "rows_true_cols_pred": [
+        [
+          7,
+          2,
+          0
+        ],
+        [
+          4,
+          7,
+          2
+        ],
+        [
+          1,
+          0,
+          4
+        ]
+      ]
+    },
+    "binary_accuracy": 0.704,
+    "n_train": 63,
+    "n_test": 27,
+    "bands": [
+      "B2",
+      "B3",
+      "B4",
+      "B8",
+      "B11",
+      "NDVI",
+      "MNDWI"
+    ],
+    "trees": 100,
+    "split": "70/30 stratified by label"
+  },
+  "ndvi_rule": {
+    "accuracy": 0.593,
+    "f1": {
+      "floating": 0.522,
+      "not": 0.645
+    },
+    "confusion_matrix": {
+      "labels": [
+        "floating",
+        "not"
+      ],
+      "rows_true_cols_pred": [
+        [
+          6,
+          7
+        ],
+        [
+          4,
+          10
+        ]
+      ]
+    },
+    "threshold": 0.3,
+    "note": "floating vegetation vs not, same test points"
+  },
+  "classifier_used": "rf",
+  "generated_at": "2026-12-06T18:48:18",
+  "forecast": {
+    "model": "XGBoost regressor (300 trees, depth 3)",
+    "target": "observed coverage 10-15 days ahead, nearest to 14 days",
+    "features": [
+      "pct",
+      "pct_lag5",
+      "pct_lag10",
+      "up_pct",
+      "temp14",
+      "doy"
+    ],
+    "train": "base dates up to 2024-12-31 (n = 6841)",
+    "test": "base dates 2025-26 (n = 2263)",
+    "mae_xgb_pts": 19.33,
+    "mae_persistence_pts": 21.23,
+    "beats_persistence": true,
+    "attribution_target": "Mundhwa = mean of MM-27 and MM-28",
+    "generated_at": "2026-12-06T18:48:36"
+  }
+}

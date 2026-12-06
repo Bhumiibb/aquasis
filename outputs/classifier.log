@@ -1,0 +1,11 @@
+Labelled points: 90 (water 30, hyacinth 42, other 18)
+Train 63, test 27
+RF overall accuracy: 66.7%
+  F1 water: 0.67
+  F1 hyacinth: 0.64
+  F1 other: 0.73
+Confusion matrix (rows true, cols predicted): ['water', 'hyacinth', 'other']
+  water     [7, 2, 0]
+  hyacinth  [4, 7, 2]
+  other     [1, 0, 4]
+Floating vs not, same test points: RF 70.4%, NDVI > 0.3 rule 59.3%

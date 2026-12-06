@@ -1,0 +1,71 @@
+=== check_services (18:47:32)
+PASS  Earth Engine: 5 Sentinel-2 SR scenes over BBOX in March 2025 with cloud < 20%
+PASS  osmnx: 33 river polygons, 10 waterway=river lines; names: Indrayani, Mula, Mula-Mutha, Mula-Mutha River, Mutha, Pavana River, Ramnadi
+PASS  Open-Meteo: Pune daily mean temperature, March 2025, first 3: 2025-03-01 28.5 C, 2025-03-02 28.4 C, 2025-03-03 29.2 C
+FAIL  Gemini: ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+=== check_services exit 1
+=== channel (18:47:57)
+MM-21  Mangalwar Peth                 141  OSM polygon            
+MM-22  Ram Housing Society            177  OSM polygon            
+MM-23  Suyojan Society                164  OSM polygon            
+MM-24  Suyojan Society                144  OSM polygon            
+MM-25  Kalyani Nagar                  152  OSM polygon            
+MM-26  Harinagar                      159  OSM polygon            
+MM-27  Mundhwa                        154  OSM polygon            
+MM-28  Mundhwa                        170  OSM polygon            
+MM-29  Keshav Nagar                   184  OSM polygon            
+MM-30  Kharadi                        154  OSM polygon            
+MM-31  Kharadi                        143  OSM polygon            
+
+=== channel exit 0
+=== label_tool (18:48:03)
+data\processed\labels_template.csv already has 90 labels; not overwriting. Pass --force to start a new label sheet.
+=== label_tool exit 0
+=== classifier (18:48:06)
+Labelled points: 90 (water 30, hyacinth 42, other 18)
+Train 63, test 27
+RF overall accuracy: 66.7%
+  F1 water: 0.67
+  F1 hyacinth: 0.64
+  F1 other: 0.73
+Confusion matrix (rows true, cols predicted): ['water', 'hyacinth', 'other']
+  water     [7, 2, 0]
+  hyacinth  [4, 7, 2]
+  other     [1, 0, 4]
+Floating vs not, same test points: RF 70.4%, NDVI > 0.3 rule 59.3%
+=== classifier exit 0
+=== coverage (18:48:19)
+18:48:27  Classifier: Random Forest (from data/processed/rf_training.csv)
+18:48:27  Years, newest first: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
+18:48:27  2026: cached, skipping
+18:48:27  2025: cached, skipping
+18:48:27  2024: cached, skipping
+18:48:27  2023: cached, skipping
+18:48:27  2022: cached, skipping
+18:48:27  2021: cached, skipping
+18:48:27  2020: cached, skipping
+18:48:27  2019: cached, skipping
+18:48:27  Done: 9054 rows in coverage.parquet
+=== coverage exit 0
+=== make_mock (18:48:27)
+6442 rows, 209 passes, 31 stretches -> data\processed\coverage_mock.parquet
+Highest: MM-31 07 May 2019 90%
+=== make_mock exit 0
+=== analysis (18:48:29)
+  MM-26 Harinagar (PMC) leads by about 0 days, r = 0.79, n = 334
+  MM-24 Suyojan Society (PMC) leads by about 0 days, r = 0.70, n = 331
+  MM-23 Suyojan Society (PMC) leads by about 0 days, r = 0.66, n = 334
+  MM-20 Mangalwar Peth (PMC) leads by about 0 days, r = 0.63, n = 334
+  MM-21 Mangalwar Peth (PMC) leads by about 0 days, r = 0.63, n = 334
+
+Forecast (10-15 days ahead), test 2025-26: n = 2263
+  XGBoost MAE:     19.3 pts
+  Persistence MAE: 21.2 pts
+  XGBoost beats persistence.
+
+Forecast from 04 Dec 2026: 31 stretches, 1 forecast to cross 40% -> outputs\forecast.csv
+=== analysis exit 0
+=== brief facts only
+4 Dec 2026 7 stretches
+cached brief still valid against fresh facts
+=== ALL DONE (18:48:38)

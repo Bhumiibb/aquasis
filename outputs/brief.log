@@ -1,0 +1,9 @@
+Facts: pass 4 Dec 2026, 7 stretches: MM-05 (PCMC), MM-12 (PCMC), MM-13 (Khadki Cantonment Board), MM-15 (Khadki Cantonment Board), MM-16 (Khadki Cantonment Board), MM-20 (PMC), MM-27 (PMC)
+gemini-3.8-flash busy (504 DEADLINE_EXCEEDED), retrying in 10 s
+gemini-3.8-flash busy (504 DEADLINE_EXCEEDED)
+gemini-3.7-flash busy (503 UNAVAILABLE), retrying in 10 s
+gemini-3.7-flash busy (429 RESOURCE_EXHAUSTED)
+Saved outputs\briefs.json
+  PMC: MM-27, Mundhwa, by 18 Dec 2026, about 209 t. It is 39% covered now and forecast to reach 41% by 18 Dec 2026, crossing the 40% action line.
+  PCMC: MM-05, Aundh, by 18 Dec 2026, about 89 t. It is 80% covered now and forecast at 50% by 18 Dec 2026, remaining above the 40% action line.
+  Khadki Cantonment Board: MM-16, Ram Housing Society, by 18 Dec 2026, about 138 t. It is 85% covered now and forecast at 47% by 18 Dec 2026, remaining above the 40% action line.

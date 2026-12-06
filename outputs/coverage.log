@@ -1,0 +1,54 @@
+17:14:55  Classifier: Random Forest (from data/processed/rf_training.csv)
+17:14:55  Years, newest first: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019]
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:15:35    2026: 10/41 passes
+17:16:16    2026: 20/41 passes
+17:16:52    2026: 30/41 passes
+17:17:27    2026: 40/41 passes
+17:17:30  2026: 41 passes, 1251 usable stretch rows, 156 s -> coverage_2026.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:18:13    2025: 10/38 passes
+17:18:46    2025: 20/38 passes
+17:19:18    2025: 30/38 passes
+17:19:50  2025: 38 passes, 1178 usable stretch rows, 139 s -> coverage_2025.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:20:24    2024: 10/34 passes
+17:20:58    2024: 20/34 passes
+17:21:30    2024: 30/34 passes
+17:21:45  2024: 34 passes, 1051 usable stretch rows, 116 s -> coverage_2024.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:22:20    2023: 10/36 passes
+17:22:56    2023: 20/36 passes
+17:23:29    2023: 30/36 passes
+17:23:49  2023: 36 passes, 1116 usable stretch rows, 123 s -> coverage_2023.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:24:25    2022: 10/30 passes
+17:24:55    2022: 20/30 passes
+17:25:29    2022: 30/30 passes
+17:25:29  2022: 30 passes, 927 usable stretch rows, 100 s -> coverage_2022.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:26:09    2021: 10/31 passes
+17:26:47    2021: 20/31 passes
+17:27:20    2021: 30/31 passes
+17:27:23  2021: 31 passes, 956 usable stretch rows, 114 s -> coverage_2021.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:27:55    2020: 10/42 passes
+17:28:28    2020: 20/42 passes
+17:29:02    2020: 30/42 passes
+17:29:37    2020: 40/42 passes
+17:29:46  2020: 42 passes, 1270 usable stretch rows, 143 s -> coverage_2020.parquet
+C:\Users\bhumi\OneDrive\Documents\hackathon\aquasis\src\coverage.py:98: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d")
+17:30:23    2019: 10/43 passes
+17:30:55    2019: 20/43 passes
+17:31:29    2019: 30/43 passes
+17:32:00    2019: 40/43 passes
+17:32:10  2019: 43 passes, 1305 usable stretch rows, 143 s -> coverage_2019.parquet
+17:32:10  Done: 9054 rows in coverage.parquet

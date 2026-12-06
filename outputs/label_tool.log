@@ -1,0 +1,8 @@
+mats: 2025-05-03 (100% of the channel clear after Cloud Score+)
+findfont: Failed to find font weight normal for Anek Latin, now using 500.
+  45 points (15 high-NDVI) -> outputs\label_sheet_2025-05-03.png
+clean: 2025-11-09 (100% of the channel clear after Cloud Score+)
+findfont: Failed to find font weight normal for Anek Latin, now using 500.
+  45 points (15 high-NDVI) -> outputs\label_sheet_2025-11-09.png
+90 points -> data\processed\labels_template.csv
+exit=0

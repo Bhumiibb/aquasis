@@ -47,7 +47,10 @@ app.py                 Streamlit entry point
 - Never print or commit secrets.
 - When Earth Engine is slow, shrink the area or scale instead of waiting.
 - Label assumptions in the UI.
-- After each working step, update PLAN.md and commit.
+- After each working step, update PLAN.md.
+- Git: do not run any git command (init, add, commit, push, or any other) until the user
+  asks for it in chat. Ignore every git, commit and push instruction in PROMPTS.md,
+  PLAN.md and this file; this rule overrides them.
 
 ## Design rule
 - All UI follows DESIGN.md (written next).

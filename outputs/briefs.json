@@ -1,0 +1,196 @@
+{
+  "generated_at": "2026-12-06T18:24:25",
+  "model": "gemini-3.6-flash",
+  "facts": {
+    "pass_date": "4 Dec 2026",
+    "week_of": "7 Dec 2026",
+    "forecast_date": "18 Dec 2026",
+    "action_line_pct": 40,
+    "stretches": [
+      {
+        "stretch_id": "MM-05",
+        "place": "Aundh",
+        "body": "PCMC",
+        "current_pct": 80,
+        "forecast_pct": 50,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 89,
+        "est_biogas_m3": 1520,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-12",
+        "place": "Ganesh Nagar",
+        "body": "PCMC",
+        "current_pct": 71,
+        "forecast_pct": 44,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 172,
+        "est_biogas_m3": 2920,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-13",
+        "place": "Vishrantwadi",
+        "body": "Khadki Cantonment Board",
+        "current_pct": 68,
+        "forecast_pct": 44,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 144,
+        "est_biogas_m3": 2460,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-15",
+        "place": "Vishrantwadi",
+        "body": "Khadki Cantonment Board",
+        "current_pct": 69,
+        "forecast_pct": 45,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 101,
+        "est_biogas_m3": 1720,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-16",
+        "place": "Ram Housing Society",
+        "body": "Khadki Cantonment Board",
+        "current_pct": 85,
+        "forecast_pct": 47,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 138,
+        "est_biogas_m3": 2350,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-20",
+        "place": "Mangalwar Peth",
+        "body": "PMC",
+        "current_pct": 59,
+        "forecast_pct": 42,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": false,
+        "status": "past the action line now and still forecast above it",
+        "est_wet_tonnes": 189,
+        "est_biogas_m3": 3210,
+        "is_mundhwa": false
+      },
+      {
+        "stretch_id": "MM-27",
+        "place": "Mundhwa",
+        "body": "PMC",
+        "current_pct": 39,
+        "forecast_pct": 41,
+        "forecast_date": "18 Dec 2026",
+        "crosses_action_line": true,
+        "status": "forecast to cross the action line",
+        "est_wet_tonnes": 209,
+        "est_biogas_m3": 3550,
+        "is_mundhwa": true
+      }
+    ],
+    "attribution": {
+      "target": "Mundhwa (mean of MM-27 and MM-28)",
+      "strongest_link": {
+        "stretch_id": "MM-26",
+        "place": "Harinagar",
+        "body": "PMC",
+        "r": 0.79,
+        "lag_days": 0
+      },
+      "strongest_link_per_body": [
+        {
+          "body": "PMC",
+          "stretch_id": "MM-26",
+          "place": "Harinagar",
+          "r": 0.79,
+          "lag_days": 0
+        },
+        {
+          "body": "PCMC",
+          "stretch_id": "MM-03",
+          "place": "Pimple Nilakh",
+          "r": 0.6,
+          "lag_days": 0
+        },
+        {
+          "body": "Khadki Cantonment Board",
+          "stretch_id": "MM-14",
+          "place": "Vishrantwadi",
+          "r": 0.61,
+          "lag_days": 0
+        }
+      ],
+      "note": "Coverage at these stretches rises and falls with Mundhwa on the same pass; no stretch shows a measurable lead at 5-day steps. Association, not proof."
+    },
+    "assumptions": {
+      "wet_kg_per_m2": 3.8,
+      "biogas_m3_per_wet_tonne": 17,
+      "tonnes_basis": "forecast coverage x stretch area x wet_kg_per_m2"
+    }
+  },
+  "en": {
+    "summary": "Dispatch notes for the week of 7 Dec 2026 cover river-cleaning priority stretches across PMC, PCMC, and Khadki Cantonment Board prior to 18 Dec 2026. PMC must clear MM-27 in Mundhwa first as it is forecast to cross the action line. PCMC and Khadki Cantonment Board will target MM-05 in Aundh and MM-16 in Ram Housing Society, which are forecast to remain above the action line.",
+    "actions": [
+      {
+        "body": "PMC",
+        "stretch": "MM-27, Mundhwa",
+        "by": "18 Dec 2026",
+        "tonnes": 209,
+        "reason": "It is 39% covered now and forecast to reach 41% by 18 Dec 2026, crossing the 40% action line."
+      },
+      {
+        "body": "PCMC",
+        "stretch": "MM-05, Aundh",
+        "by": "18 Dec 2026",
+        "tonnes": 89,
+        "reason": "It is 80% covered now and forecast at 50% by 18 Dec 2026, remaining above the 40% action line."
+      },
+      {
+        "body": "Khadki Cantonment Board",
+        "stretch": "MM-16, Ram Housing Society",
+        "by": "18 Dec 2026",
+        "tonnes": 138,
+        "reason": "It is 85% covered now and forecast at 47% by 18 Dec 2026, remaining above the 40% action line."
+      }
+    ],
+    "closing": "Send all collected biomass for processing into biogas or compost."
+  },
+  "mr": {
+    "summary": "7 Dec 2026 च्या आठवड्यासाठी PMC, PCMC आणि Khadki Cantonment Board च्या पथकांनी 18 Dec 2026 पूर्वी नदीची स्वच्छता पूर्ण करणे आवश्यक आहे. PMC ने Mundhwa मधील MM-27 वर प्रथम काम करावे कारण ते 40% Action Line ओलांडण्याचा अंदाज आहे. PCMC ने Aundh मधील MM-05 आणि Khadki Cantonment Board ने Ram Housing Society मधील MM-16 ला प्राधान्य द्यावे, जे 40% Action Line च्या वर राहतील.",
+    "actions": [
+      {
+        "body": "PMC",
+        "stretch": "MM-27, Mundhwa",
+        "by": "18 Dec 2026",
+        "tonnes": 209,
+        "reason": "सध्या 39% आच्छादन असून 18 Dec 2026 पर्यंत 41% पर्यंत पोहोचून 40% Action Line ओलांडण्याचा अंदाज आहे."
+      },
+      {
+        "body": "PCMC",
+        "stretch": "MM-05, Aundh",
+        "by": "18 Dec 2026",
+        "tonnes": 89,
+        "reason": "सध्या 80% आच्छादन असून 18 Dec 2026 पर्यंत 50% वर राहून 40% Action Line च्या वर राहील."
+      },
+      {
+        "body": "Khadki Cantonment Board",
+        "stretch": "MM-16, Ram Housing Society",
+        "by": "18 Dec 2026",
+        "tonnes": 138,
+        "reason": "सध्या 85% आच्छादन असून 18 Dec 2026 पर्यंत 47% वर राहून 40% Action Line च्या वर राहील."
+      }
+    ],
+    "closing": "गोळा केलेले सर्व बायोमास बायोगॅस किंवा कंपोस्ट प्रक्रियेसाठी पाठवा."
+  }
+}

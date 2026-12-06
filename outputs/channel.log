@@ -1,0 +1,40 @@
+findfont: Failed to find font weight normal for Anek Latin, now using 500.
+findfont: Failed to find font weight normal for Anek Latin, now using 500.
+Centreline: 31.2 km (14 OSM river polygons used, 0.0 km covered by the 35 m line buffer only)
+Stretches: 31
+Wide enough (>= 40 m): 31
+Total channel area: 2.99 km2 (after the 10 m shrink)
+
+id     place                      width_m  source                 sangam
+MM-01  Vishal Nagar                    65  OSM polygon            
+MM-02  Pimple Nilakh                   68  OSM polygon            
+MM-03  Pimple Nilakh                   56  OSM polygon            
+MM-04  Pimple Nilakh                   44  OSM polygon            
+MM-05  Aundh                           66  OSM polygon            
+MM-06  Old Sangvi                      75  OSM polygon            
+MM-07  Old Sangvi                      68  OSM polygon            
+MM-08  Old Sangvi                     105  OSM polygon            
+MM-09  Old Sangvi                     104  OSM polygon            
+MM-10  Ganesh Nagar                   126  OSM polygon            
+MM-11  Ganesh Nagar                   120  OSM polygon            
+MM-12  Ganesh Nagar                   122  OSM polygon            
+MM-13  Vishrantwadi                   106  OSM polygon            
+MM-14  Vishrantwadi                    71  OSM polygon            
+MM-15  Vishrantwadi                    79  OSM polygon            
+MM-16  Ram Housing Society             96  OSM polygon            
+MM-17  Ram Housing Society            100  OSM polygon            
+MM-18  Mandalay Lines                 108  OSM polygon            
+MM-19  Shivajinagar                   124  OSM polygon            
+MM-20  Mangalwar Peth                 138  OSM polygon            yes
+MM-21  Mangalwar Peth                 141  OSM polygon            
+MM-22  Ram Housing Society            177  OSM polygon            
+MM-23  Suyojan Society                164  OSM polygon            
+MM-24  Suyojan Society                144  OSM polygon            
+MM-25  Kalyani Nagar                  152  OSM polygon            
+MM-26  Harinagar                      159  OSM polygon            
+MM-27  Mundhwa                        154  OSM polygon            
+MM-28  Mundhwa                        170  OSM polygon            
+MM-29  Keshav Nagar                   184  OSM polygon            
+MM-30  Kharadi                        154  OSM polygon            
+MM-31  Kharadi                        143  OSM polygon            
+
